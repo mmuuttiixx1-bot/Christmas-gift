@@ -20,17 +20,17 @@
       align-items: center;
       justify-content: space-between;
       overflow: hidden;
-      padding: 14px 10px 18px 10px;
+      padding: 16px 8px 18px 8px;
       position: relative;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     .bg-glow {
       position: absolute;
-      top: 18%;
-      width: 92vw;
-      height: 92vw;
-      background: radial-gradient(circle, rgba(185, 15, 48, 0.26) 0%, rgba(0, 0, 0, 0) 68%);
+      top: 16%;
+      width: 96vw;
+      height: 96vw;
+      background: radial-gradient(circle, rgba(190, 12, 46, 0.25) 0%, rgba(0, 0, 0, 0) 68%);
       pointer-events: none;
       z-index: 0;
     }
@@ -38,11 +38,11 @@
     .top-caption {
       position: relative;
       z-index: 2;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 400;
-      color: #d0d0d5;
-      letter-spacing: 0.4px;
-      margin-top: 4px;
+      color: #d4d4d8;
+      letter-spacing: 0.3px;
+      margin-top: 2px;
     }
 
     .rose-stage {
@@ -59,7 +59,6 @@
       display: block;
     }
 
-    /* Чёрная панель редактора с кругляшками снизу */
     .code-window {
       width: 100%;
       max-width: 420px;
@@ -137,11 +136,10 @@
       <span class="win-title">bloom.py — main()</span>
     </div>
     <div class="code-body">
-      <div class="code-line"><span class="ln">25</span><span class="txt">p, n = <span class="fn">petal</span>(layer, i, u, v, bloom)</span></div>
-      <div class="code-line"><span class="ln">26</span><span class="txt">x, y, depth = <span class="fn">project</span>(p, yaw=t * <span class="num">0.5</span>)</span></div>
-      <div class="code-line"><span class="ln">27</span><span class="txt"><span class="kw">if</span> depth &lt; zbuf[y][x]:</span></div>
-      <div class="code-line"><span class="ln">28</span><span class="txt">&nbsp;&nbsp;&nbsp;&nbsp;zbuf[y][x] = depth</span></div>
-      <div class="code-line"><span class="ln">29</span><span class="txt">&nbsp;&nbsp;&nbsp;&nbsp;ch = WORD[(y*<span class="num">17</span>+x) % <span class="fn">len</span>(WORD)]</span></div>
+      <div class="code-line"><span class="ln">13</span><span class="txt">&nbsp;&nbsp;<span class="kw">return</span> <span class="fn">rotate</span>(phi, <span class="fn">along</span>(u * length, a), v * width)</span></div>
+      <div class="code-line"><span class="ln">14</span><span class="txt"><span class="kw">def</span> <span class="fn">shade</span>(n, light=(<span class="num">-0.45</span>, <span class="num">-0.70</span>, <span class="num">0.55</span>)):</span></div>
+      <div class="code-line"><span class="ln">15</span><span class="txt">&nbsp;&nbsp;diffuse = <span class="fn">max</span>(<span class="num">0.0</span>, <span class="fn">dot</span>(normal, light))</span></div>
+      <div class="code-line"><span class="ln">16</span><span class="txt">&nbsp;&nbsp;<span class="kw">return</span> <span class="num">0.15</span> + <span class="num">0.85</span> * diffuse ** <span class="num">1.35</span></span></div>
     </div>
   </div>
 
@@ -160,22 +158,23 @@
 
     const WORD = "для•тебя•";
 
-    const COLS = 80;
-    const ROWS = 52;
+    // Оптимальная плотность сетки, чтобы буквы были крупными и сочными как на видео
+    const COLS = 66;
+    const ROWS = 46;
     let charW = 6;
     let charH = 9;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const maxW = stage.clientWidth - 4;
-      const maxH = stage.clientHeight - 6;
+      const maxW = stage.clientWidth - 2;
+      const maxH = stage.clientHeight - 4;
 
       charW = Math.floor(maxW / COLS);
-      charH = Math.floor(charW * 1.42);
+      charH = Math.floor(charW * 1.38);
 
       if (charH * ROWS > maxH) {
         charH = Math.floor(maxH / ROWS);
-        charW = Math.floor(charH / 1.42);
+        charW = Math.floor(charH / 1.38);
       }
       charW = Math.max(charW, 4);
       charH = Math.max(charH, 6);
@@ -194,102 +193,108 @@
 
     const zbuf = new Float32Array(COLS * ROWS);
     const lbuf = new Float32Array(COLS * ROWS);
-    const edgebuf = new Float32Array(COLS * ROWS);
 
     let startTime = performance.now();
 
-    function petal(layer, i, u, v, bloom, totalLayers) {
-      const layerFrac = layer / (totalLayers - 1);
+    // Построение правильного объёмного бутона: плотная спираль в центре + крупные внешние лепестки
+    function sampleRose(t, bloom) {
       const goldenAngle = 2.39996323;
-      const theta = i * goldenAngle + layer * 0.72;
+      const totalPetals = 26;
 
-      const side = (u - 0.5) * 2;
-      const shapeW = Math.sin(Math.pow(v, 0.7) * Math.PI) * (0.62 + layerFrac * 0.55);
-      const angularHalfWidth = (0.48 + layerFrac * 0.34) * (0.45 + 0.55 * bloom);
-      const localAngle = theta + side * angularHalfWidth * shapeW;
+      for (let pIdx = 0; pIdx < totalPetals; pIdx++) {
+        const frac = pIdx / (totalPetals - 1); // 0 = самый центр бутона, 1 = внешние лепестки
+        const phi = pIdx * goldenAngle;
 
-      const openAngle = (0.18 + Math.pow(layerFrac, 1.1) * 1.15) * bloom;
-      const petalLen = (0.52 + layerFrac * 1.08) * (0.3 + 0.7 * bloom);
+        // Внутренние лепестки сжаты в плотный центр, внешние широко раскрываются
+        const open = (0.12 + Math.pow(frac, 1.25) * 1.18) * (0.35 + 0.65 * bloom);
+        const len = (0.34 + Math.pow(frac, 0.85) * 1.18) * (0.4 + 0.6 * bloom);
+        const halfWidth = (0.58 + frac * 0.42);
 
-      const cupDepth = Math.pow(side, 2) * 0.24 * (1 - layerFrac * 0.35);
-      const lipCurl = Math.pow(Math.max(0, v - 0.62) / 0.38, 2) * 0.26 * bloom;
+        for (let ui = 0; ui <= 26; ui++) {
+          const u = ui / 26;
+          const side = (u - 0.5) * 2; // от -1 до 1
 
-      const r = v * petalLen * Math.sin(openAngle) - cupDepth + lipCurl;
-      const y = -v * petalLen * Math.cos(openAngle) + lipCurl * 0.55 - layerFrac * 0.18;
+          for (let vi = 1; vi <= 32; vi++) {
+            const v = vi / 32; // от 0 (основание) до 1 (верхний край лепестка)
 
-      const x = r * Math.cos(localAngle);
-      const z = r * Math.sin(localAngle);
+            // Форма лепестка: округлый широкий верх и сужение книзу
+            const widthProfile = Math.sin(Math.pow(v, 0.65) * Math.PI * 0.92);
+            const theta = phi + side * halfWidth * widthProfile;
 
-      // Равномерное освещение сверху и спереди, чтобы верх розы не проваливался в темноту
-      const nx = Math.cos(localAngle) * Math.sin(openAngle) + side * 0.3;
-      const ny = -Math.cos(openAngle) - 0.3;
-      const nz = Math.sin(localAngle) * Math.sin(openAngle);
-      const nLen = Math.hypot(nx, ny, nz) || 1;
+            // Чашеобразный изгиб лепестка (выпуклый наружу)
+            const cup = Math.cos(side * Math.PI * 0.48) * 0.24 * Math.sin(v * Math.PI);
+            // Лёгкий отворот верхнего края лепестка наружу
+            const curl = Math.pow(Math.max(0, v - 0.68) / 0.32, 2) * 0.24 * bloom;
 
-      const light = (nx / nLen) * -0.25 + (ny / nLen) * -0.45 + (nz / nLen) * 0.85;
-      const rimLight = Math.pow(v, 2.4) * 0.75;
-      const baseShadow = 0.25 + 0.75 * Math.pow(v, 0.55);
+            const r = (0.04 + v * len * Math.sin(open)) + cup + curl;
+            // Ось Y направлена вниз: основание ниже (y > 0), верх лепестка выше (y < 0)
+            const y = (1 - v) * len * Math.cos(open) * 0.85 - v * len * Math.cos(open) * 0.45 + frac * 0.28 + curl * 0.35;
 
-      const lum = Math.max(0.14, Math.min(1.0, (0.34 + light * 0.42 + rimLight) * baseShadow));
-      const isBorder = (Math.abs(side) > 0.9 || v > 0.97) ? 1.0 : 0.0;
+            const x = r * Math.cos(theta);
+            const z = r * Math.sin(theta);
 
-      return { x, y, z, lum, isBorder };
-    }
+            // Нормаль поверхности для расчёта бликов как в shade() на видео
+            const nx = Math.cos(theta) * Math.sin(open) + side * 0.4 * Math.sin(theta);
+            const ny = -Math.cos(open) - 0.35;
+            const nz = Math.sin(theta) * Math.sin(open) - side * 0.4 * Math.cos(theta);
+            const nLen = Math.hypot(nx, ny, nz) || 1;
 
-    function render(now) {
-      const elapsed = (now - startTime) / 1000;
+            // Вектор света из строки 14 на видео: light=(-0.45, -0.70, 0.55)
+            const dot = (nx / nLen) * -0.45 + (ny / nLen) * -0.70 + (nz / nLen) * 0.55;
+            const diffuse = Math.max(0.0, dot);
 
-      const tBloom = Math.min(1, elapsed / 3.2);
-      const bloom = 1 - Math.pow(1 - tBloom, 3);
+            // Подсветка верхних кромок лепестков и глубокая тень у основания
+            const rim = Math.pow(v, 2.8) * 0.55 * (0.4 + 0.6 * Math.cos(side * 1.2));
+            const baseShade = 0.22 + 0.78 * Math.pow(v, 0.6);
 
-      const yaw = elapsed * 0.5;
-      const pitch = 0.55;
+            // Тёмная окантовка по самому краю лепестка, чтобы лепестки чётко отделялись друг от друга
+            const isEdge = (Math.abs(side) > 0.91 || v > 0.97);
+            let lum = (0.15 + 0.85 * Math.pow(diffuse, 1.35) + rim) * baseShade;
+            if (isEdge) lum *= 0.28;
 
-      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+            lum = Math.max(0.06, Math.min(1.0, lum));
 
-      zbuf.fill(-999);
-      lbuf.fill(0);
-      edgebuf.fill(0);
+            // Проекция с поворотом (yaw) и наклоном камеры сверху-спереди (pitch)
+            const yaw = t * 0.48;
+            const pitch = 0.62;
 
-      const totalLayers = 6;
-      for (let layer = 0; layer < totalLayers; layer++) {
-        const petalsInLayer = layer === 0 ? 3 : (3 + Math.floor(layer * 0.85));
+            const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+            const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
-        for (let i = 0; i < petalsInLayer; i++) {
-          // Плотная сетка 34x40, чтобы не было пустых точек внутри лепестков
-          for (let ui = 0; ui <= 34; ui++) {
-            const u = ui / 34;
-            for (let vi = 1; vi <= 40; vi++) {
-              const v = vi / 40;
-              const p = petal(layer, i, u, v, bloom, totalLayers);
+            const x1 = x * cosY - z * sinY;
+            const z1 = x * sinY + z * cosY;
 
-              const x1 = p.x * cosY - p.z * sinY;
-              const z1 = p.x * sinY + p.z * cosY;
-              const y1 = p.y;
+            const y2 = y * cosP - z1 * sinP;
+            const z2 = y * sinP + z1 * cosP;
 
-              const y2 = y1 * cosP - z1 * sinP;
-              const z2 = y1 * sinP + z1 * cosP;
+            const dist = 3.05;
+            const invZ = 1 / (dist - z2);
+            const scale = Math.min(COLS, ROWS) * 1.48;
 
-              const dist = 3.1;
-              const invZ = 1 / (dist - z2);
-              const scale = Math.min(COLS, ROWS) * 1.46;
+            const sx = Math.floor(COLS / 2 + x1 * invZ * scale);
+            const sy = Math.floor(ROWS / 2 + y2 * invZ * scale * 0.82 - 1);
 
-              const sx = Math.floor(COLS / 2 + x1 * invZ * scale);
-              const sy = Math.floor(ROWS / 2 + y2 * invZ * scale * 0.76 + 2);
-
-              if (sx >= 0 && sx < COLS && sy >= 0 && sy < ROWS) {
-                const idx = sy * COLS + sx;
-                if (z2 > zbuf[idx]) {
-                  zbuf[idx] = z2;
-                  lbuf[idx] = p.lum;
-                  edgebuf[idx] = p.isBorder;
-                }
+            if (sx >= 0 && sx < COLS && sy >= 0 && sy < ROWS) {
+              const idx = sy * COLS + sx;
+              if (z2 > zbuf[idx]) {
+                zbuf[idx] = z2;
+                lbuf[idx] = lum;
               }
             }
           }
         }
       }
+    }
+
+    function render(now) {
+      const elapsed = (now - startTime) / 1000;
+      const tBloom = Math.min(1, elapsed / 3.0);
+      const bloom = 1 - Math.pow(1 - tBloom, 3);
+
+      zbuf.fill(-999);
+      lbuf.fill(0);
+
+      sampleRose(elapsed, bloom);
 
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -298,22 +303,20 @@
         for (let x = 0; x < COLS; x++) {
           const idx = y * COLS + x;
           if (zbuf[idx] > -900) {
-            let lum = lbuf[idx];
-            if (edgebuf[idx] > 0.5) lum *= 0.32;
-
+            const lum = lbuf[idx];
             const ch = WORD[(y * 17 + x) % WORD.length];
 
             let r, g, b;
-            if (lum > 0.72) {
-              const t = (lum - 0.72) / 0.28;
+            if (lum > 0.70) {
+              const k = (lum - 0.70) / 0.30;
               r = 255;
-              g = Math.floor(75 + t * 180);
-              b = Math.floor(95 + t * 160);
+              g = Math.floor(80 + k * 175);
+              b = Math.floor(100 + k * 155);
             } else {
-              const t = lum / 0.72;
-              r = Math.floor(55 + t * 200);
-              g = Math.floor(t * 24);
-              b = Math.floor(14 + t * 46);
+              const k = lum / 0.70;
+              r = Math.floor(45 + k * 210);
+              g = Math.floor(k * 22);
+              b = Math.floor(10 + k * 45);
             }
 
             ctx.fillStyle = `rgb(${r},${g},${b})`;

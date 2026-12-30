@@ -3,169 +3,224 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Анимация переписки</title>
+  <title>Christmas Rose</title>
   <script src="https://telegram.org"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     body {
-      background-color: var(--tg-theme-bg-color, #0f1621);
-      color: var(--tg-theme-text-color, #ffffff);
-      display: flex;
-      flex-direction: column;
+      background-color: #000000;
+      color: #ffffff;
       height: 100vh;
-      overflow: hidden;
-    }
-    .header {
-      padding: 12px 16px;
-      background: var(--tg-theme-secondary-bg-color, #17212b);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: bold; font-size: 18px; color: #fff;
-    }
-    .info h3 { font-size: 16px; font-weight: 600; }
-    .status { font-size: 13px; color: #64b5f6; height: 18px; }
-    .chat {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-    .msg {
-      max-width: 80%;
-      padding: 10px 14px;
-      border-radius: 16px;
-      font-size: 15px;
-      line-height: 1.4;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
       position: relative;
-      word-wrap: break-word;
-      animation: pop 0.25s ease-out;
+      text-align: center;
+      padding: 24px;
     }
-    .msg.in {
-      align-self: flex-start;
-      background: var(--tg-theme-secondary-bg-color, #182533);
-      border-bottom-left-radius: 4px;
+
+    /* Мягкое алое свечение за розой */
+    .glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(255, 23, 68, 0.35) 0%, rgba(0, 0, 0, 0) 70%);
+      border-radius: 50%;
+      z-index: 0;
+      animation: pulseGlow 3s ease-in-out infinite;
     }
-    .msg.out {
-      align-self: flex-end;
-      background: #2b5278;
-      color: #fff;
-      border-bottom-right-radius: 4px;
+
+    /* Контейнер розы */
+    .rose-wrap {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 28px;
+      animation: appearRose 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, floatRose 3.5s ease-in-out 1.2s infinite;
+      transform: scale(0.3);
+      opacity: 0;
     }
+
+    .rose-svg {
+      width: 170px;
+      height: 170px;
+      filter: drop-shadow(0 0 22px rgba(255, 30, 86, 0.65));
+    }
+
+    /* Текст с плавной печатью */
+    .title {
+      position: relative;
+      z-index: 1;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      min-height: 34px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ffffff, #ff8a9e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      position: relative;
+      z-index: 1;
+      font-size: 16px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 310px;
+      min-height: 50px;
+    }
+
     .cursor {
       display: inline-block;
       width: 2px;
-      height: 15px;
-      background: #fff;
-      margin-left: 2px;
+      height: 18px;
+      background: #ff2a5f;
+      margin-left: 3px;
       vertical-align: middle;
       animation: blink 0.7s infinite;
     }
-    .footer {
-      padding: 12px 16px;
-      background: var(--tg-theme-secondary-bg-color, #17212b);
-      text-align: center;
+
+    /* Падающие лепестки/искры */
+    .particle {
+      position: absolute;
+      top: -20px;
+      color: #ff2a5f;
+      font-size: 14px;
+      opacity: 0.75;
+      pointer-events: none;
+      animation: fall linear forwards;
     }
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: var(--tg-theme-button-color, #3390ec);
-      color: var(--tg-theme-button-text-color, #ffffff);
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
+
+    @keyframes appearRose {
+      0% { transform: scale(0.2) rotate(-15deg); opacity: 0; }
+      70% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-    @keyframes pop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    @keyframes floatRose {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <div class="avatar" id="ava">✨</div>
-    <div class="info">
-      <h3 id="title">Собеседник</h3>
-      <div class="status" id="status">в сети</div>
-    </div>
+  <div class="glow"></div>
+
+  <div class="rose-wrap">
+    <!-- Векторная 3D-стилизованная красная роза -->
+    <svg class="rose-svg" viewBox="0 0 200 200" fill="none" xmlns="http://w3.org">
+      <defs>
+        <radialGradient id="petalDark" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff1e56"/>
+          <stop offset="100%" stop-color="#7a001f"/>
+        </radialGradient>
+        <radialGradient id="petalBright" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#ff6b8b"/>
+          <stop offset="55%" stop-color="#e60039"/>
+          <stop offset="100%" stop-color="#8f0024"/>
+        </radialGradient>
+        <linearGradient id="stemGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2ecc71"/>
+          <stop offset="100%" stop-color="#145a32"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Стебель и листья -->
+      <path d="M100 115 C100 145, 96 170, 98 192" stroke="url(#stemGrad)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M99 148 C78 142, 65 152, 62 164 C76 166, 90 160, 99 148 Z" fill="url(#stemGrad)"/>
+      <path d="M98 136 C120 128, 135 138, 138 150 C123 153, 108 147, 98 136 Z" fill="url(#stemGrad)"/>
+
+      <!-- Внешние лепестки -->
+      <path d="M100 32 C62 32, 42 64, 52 96 C62 122, 138 122, 148 96 C158 64, 138 32, 100 32 Z" fill="url(#petalDark)"/>
+      <path d="M56 64 C40 82, 54 118, 92 122 C74 106, 68 84, 56 64 Z" fill="url(#petalBright)"/>
+      <path d="M144 64 C160 82, 146 118, 108 122 C126 106, 132 84, 144 64 Z" fill="url(#petalBright)"/>
+
+      <!-- Средние лепестки -->
+      <path d="M100 42 C72 42, 60 68, 70 94 C80 112, 120 112, 130 94 C140 68, 128 42, 100 42 Z" fill="url(#petalBright)"/>
+      <path d="M74 56 C66 74, 78 100, 104 104 C90 90, 84 72, 74 56 Z" fill="#ff4d73" opacity="0.85"/>
+      <path d="M126 56 C134 74, 122 100, 96 104 C110 90, 116 72, 126 56 Z" fill="#ff4d73" opacity="0.85"/>
+
+      <!-- Внутренний бутон -->
+      <path d="M100 52 C84 52, 78 68, 86 82 C94 92, 106 92, 114 82 C122 68, 116 52, 100 52 Z" fill="url(#petalDark)"/>
+      <path d="M88 64 C94 56, 108 58, 110 70 C102 66, 94 68, 88 64 Z" fill="#ff8fa3"/>
+    </svg>
   </div>
 
-  <div class="chat" id="chat"></div>
-
-  <div class="footer">
-    <button class="btn" onclick="startStory()">Повторить анимацию ↻</button>
-  </div>
+  <div class="title" id="title"></div>
+  <div class="subtitle" id="subtitle"></div>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
+    tg.setHeaderColor('#000000');
+    tg.setBackgroundColor('#000000');
 
-    // Подставляем имя пользователя из Telegram, если доступно
-    const userName = tg.initDataUnsafe?.user?.first_name || "Друг";
+    const userName = tg.initDataUnsafe?.user?.first_name || "тебя";
+    const titleText = `Эта роза для ${userName} 🌹`;
+    const subText = "Пусть этот подарок подарит тебе тепло, улыбку и праздничное настроение ✨";
 
-    // Сценарий сообщений: side ("in" - слева, "out" - справа), text - текст, speed - скорость печати (мс)
-    const script = [
-      { side: "in", text: `Привет, ${userName}! 👋`, speed: 55 },
-      { side: "in", text: "Смотри, как плавно печатается этот текст прямо внутри Mini App...", speed: 45 },
-      { side: "out", text: "Ого, выглядит очень круто! 🔥", speed: 50 },
-      { side: "in", text: "Этот сценарий можно поменять на любой свой текст или поздравление ✨", speed: 45 }
-    ];
-
-    const chatEl = document.getElementById("chat");
-    const statusEl = document.getElementById("status");
-    let runId = 0;
+    const titleEl = document.getElementById("title");
+    const subEl = document.getElementById("subtitle");
 
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-    async function typeMessage(item, currentRun) {
-      if (item.side === "in") {
-        statusEl.textContent = "печатает...";
-        await sleep(700);
+    async function typeText(el, text, speed) {
+      let cur = "";
+      for (const ch of text) {
+        cur += ch;
+        el.innerHTML = cur + '<span class="cursor"></span>';
+        await sleep(speed);
       }
-      if (currentRun !== runId) return;
-
-      const bubble = document.createElement("div");
-      bubble.className = `msg ${item.side}`;
-      chatEl.appendChild(bubble);
-
-      let current = "";
-      for (const ch of item.text) {
-        if (currentRun !== runId) return;
-        current += ch;
-        bubble.innerHTML = current + '<span class="cursor"></span>';
-        chatEl.scrollTop = chatEl.scrollHeight;
-        await sleep(item.speed);
-      }
-
-      bubble.textContent = item.text;
-      statusEl.textContent = "в сети";
-      await sleep(500);
+      el.textContent = text;
     }
 
-    async function startStory() {
-      runId++;
-      const currentRun = runId;
-      chatEl.innerHTML = "";
-      statusEl.textContent = "в сети";
-
-      for (const item of script) {
-        if (currentRun !== runId) return;
-        await typeMessage(item, currentRun);
-      }
+    function spawnPetal() {
+      const p = document.createElement("div");
+      p.className = "particle";
+      p.textContent = Math.random() > 0.4 ? "🌹" : "✨";
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.fontSize = (12 + Math.random() * 12) + "px";
+      const duration = 4 + Math.random() * 4;
+      p.style.animationDuration = duration + "s";
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), duration * 1000);
     }
 
-    // Автозапуск при входе
-    startStory();
+    async function run() {
+      setInterval(spawnPetal, 600);
+      await sleep(900);
+      await typeText(titleEl, titleText, 65);
+      await sleep(300);
+      await typeText(subEl, subText, 45);
+    }
+
+    run();
   </script>
 </body>
 </html>

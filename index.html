@@ -3,224 +3,209 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Christmas Rose</title>
+  <title>для тебя</title>
   <script src="https://telegram.org"></script>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     body {
       background-color: #000000;
       color: #ffffff;
       height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      position: relative;
-      text-align: center;
-      padding: 24px;
     }
-
-    /* Мягкое алое свечение за розой */
-    .glow {
-      position: absolute;
-      width: 260px;
-      height: 260px;
-      background: radial-gradient(circle, rgba(255, 23, 68, 0.35) 0%, rgba(0, 0, 0, 0) 70%);
-      border-radius: 50%;
-      z-index: 0;
-      animation: pulseGlow 3s ease-in-out infinite;
-    }
-
-    /* Контейнер розы */
-    .rose-wrap {
-      position: relative;
-      z-index: 1;
-      margin-bottom: 28px;
-      animation: appearRose 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, floatRose 3.5s ease-in-out 1.2s infinite;
-      transform: scale(0.3);
-      opacity: 0;
-    }
-
-    .rose-svg {
-      width: 170px;
-      height: 170px;
-      filter: drop-shadow(0 0 22px rgba(255, 30, 86, 0.65));
-    }
-
-    /* Текст с плавной печатью */
-    .title {
-      position: relative;
-      z-index: 1;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      min-height: 34px;
-      margin-bottom: 10px;
-      background: linear-gradient(90deg, #ffffff, #ff8a9e);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle {
-      position: relative;
-      z-index: 1;
-      font-size: 16px;
-      line-height: 1.5;
-      color: rgba(255, 255, 255, 0.8);
-      max-width: 310px;
-      min-height: 50px;
-    }
-
-    .cursor {
-      display: inline-block;
-      width: 2px;
-      height: 18px;
-      background: #ff2a5f;
-      margin-left: 3px;
-      vertical-align: middle;
-      animation: blink 0.7s infinite;
-    }
-
-    /* Падающие лепестки/искры */
-    .particle {
-      position: absolute;
-      top: -20px;
-      color: #ff2a5f;
-      font-size: 14px;
-      opacity: 0.75;
-      pointer-events: none;
-      animation: fall linear forwards;
-    }
-
-    @keyframes appearRose {
-      0% { transform: scale(0.2) rotate(-15deg); opacity: 0; }
-      70% { transform: scale(1.08) rotate(3deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-
-    @keyframes floatRose {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-10px) scale(1.03); }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { transform: scale(0.95); opacity: 0.7; }
-      50% { transform: scale(1.15); opacity: 1; }
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
-    }
-
-    @keyframes fall {
-      to {
-        transform: translateY(105vh) rotate(360deg);
-        opacity: 0;
-      }
+    canvas {
+      display: block;
     }
   </style>
 </head>
 <body>
 
-  <div class="glow"></div>
-
-  <div class="rose-wrap">
-    <!-- Векторная 3D-стилизованная красная роза -->
-    <svg class="rose-svg" viewBox="0 0 200 200" fill="none" xmlns="http://w3.org">
-      <defs>
-        <radialGradient id="petalDark" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ff1e56"/>
-          <stop offset="100%" stop-color="#7a001f"/>
-        </radialGradient>
-        <radialGradient id="petalBright" cx="35%" cy="30%" r="65%">
-          <stop offset="0%" stop-color="#ff6b8b"/>
-          <stop offset="55%" stop-color="#e60039"/>
-          <stop offset="100%" stop-color="#8f0024"/>
-        </radialGradient>
-        <linearGradient id="stemGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#2ecc71"/>
-          <stop offset="100%" stop-color="#145a32"/>
-        </linearGradient>
-      </defs>
-
-      <!-- Стебель и листья -->
-      <path d="M100 115 C100 145, 96 170, 98 192" stroke="url(#stemGrad)" stroke-width="6" stroke-linecap="round"/>
-      <path d="M99 148 C78 142, 65 152, 62 164 C76 166, 90 160, 99 148 Z" fill="url(#stemGrad)"/>
-      <path d="M98 136 C120 128, 135 138, 138 150 C123 153, 108 147, 98 136 Z" fill="url(#stemGrad)"/>
-
-      <!-- Внешние лепестки -->
-      <path d="M100 32 C62 32, 42 64, 52 96 C62 122, 138 122, 148 96 C158 64, 138 32, 100 32 Z" fill="url(#petalDark)"/>
-      <path d="M56 64 C40 82, 54 118, 92 122 C74 106, 68 84, 56 64 Z" fill="url(#petalBright)"/>
-      <path d="M144 64 C160 82, 146 118, 108 122 C126 106, 132 84, 144 64 Z" fill="url(#petalBright)"/>
-
-      <!-- Средние лепестки -->
-      <path d="M100 42 C72 42, 60 68, 70 94 C80 112, 120 112, 130 94 C140 68, 128 42, 100 42 Z" fill="url(#petalBright)"/>
-      <path d="M74 56 C66 74, 78 100, 104 104 C90 90, 84 72, 74 56 Z" fill="#ff4d73" opacity="0.85"/>
-      <path d="M126 56 C134 74, 122 100, 96 104 C110 90, 116 72, 126 56 Z" fill="#ff4d73" opacity="0.85"/>
-
-      <!-- Внутренний бутон -->
-      <path d="M100 52 C84 52, 78 68, 86 82 C94 92, 106 92, 114 82 C122 68, 116 52, 100 52 Z" fill="url(#petalDark)"/>
-      <path d="M88 64 C94 56, 108 58, 110 70 C102 66, 94 68, 88 64 Z" fill="#ff8fa3"/>
-    </svg>
-  </div>
-
-  <div class="title" id="title"></div>
-  <div class="subtitle" id="subtitle"></div>
+  <canvas id="c"></canvas>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    tg.setHeaderColor('#000000');
-    tg.setBackgroundColor('#000000');
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#000000');
+      tg.setBackgroundColor('#000000');
+    }
 
-    const userName = tg.initDataUnsafe?.user?.first_name || "тебя";
-    const titleText = `Эта роза для ${userName} 🌹`;
-    const subText = "Пусть этот подарок подарит тебе тепло, улыбку и праздничное настроение ✨";
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
 
-    const titleEl = document.getElementById("title");
-    const subEl = document.getElementById("subtitle");
+    // Слово, из которого соткана роза (можно поменять на любое, например имя)
+    const WORD = "для•тебя•";
 
-    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    // Размеры сетки символов
+    const COLS = 68;
+    const ROWS = 44;
+    let charW = 8;
+    let charH = 12;
 
-    async function typeText(el, text, speed) {
-      let cur = "";
-      for (const ch of text) {
-        cur += ch;
-        el.innerHTML = cur + '<span class="cursor"></span>';
-        await sleep(speed);
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxW = window.innerWidth - 16;
+      const maxH = window.innerHeight - 24;
+      charW = Math.floor(maxW / COLS);
+      charH = Math.floor(charW * 1.45);
+      if (charH * ROWS > maxH) {
+        charH = Math.floor(maxH / ROWS);
+        charW = Math.floor(charH / 1.45);
       }
-      el.textContent = text;
+      charW = Math.max(charW, 5);
+      charH = Math.max(charH, 8);
+
+      canvas.width = COLS * charW * dpr;
+      canvas.height = ROWS * charH * dpr;
+      canvas.style.width = (COLS * charW) + 'px';
+      canvas.style.height = (ROWS * charH) + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = `bold ${charH - 1}px "Courier New", monospace`;
+      ctx.textBaseline = 'top';
     }
 
-    function spawnPetal() {
-      const p = document.createElement("div");
-      p.className = "particle";
-      p.textContent = Math.random() > 0.4 ? "🌹" : "✨";
-      p.style.left = Math.random() * 100 + "vw";
-      p.style.fontSize = (12 + Math.random() * 12) + "px";
-      const duration = 4 + Math.random() * 4;
-      p.style.animationDuration = duration + "s";
-      document.body.appendChild(p);
-      setTimeout(() => p.remove(), duration * 1000);
+    window.addEventListener('resize', resize);
+    resize();
+
+    const zbuf = new Float32Array(COLS * ROWS);
+    const lbuf = new Float32Array(COLS * ROWS);
+    const ibuf = new Int32Array(COLS * ROWS);
+
+    let startTime = performance.now();
+
+    // Построение 3D-лепестков розы (аналог bloom.py)
+    function petal(layer, i, u, v, bloom, totalLayers, petalsInLayer) {
+      const layerFrac = layer / totalLayers;
+      const goldenAngle = 2.39996323;
+      const theta = i * goldenAngle + layer * 0.55 + (u - 0.5) * (1.15 - layerFrac * 0.45);
+
+      // Угол раскрытия лепестка (плавно распускается со временем)
+      const openAngle = (0.18 + layerFrac * 1.15) * bloom;
+      const petalLen = (0.45 + layerFrac * 0.95) * (0.35 + 0.65 * bloom);
+
+      // Форма лепестка: сужается к основанию и закругляется к краю
+      const widthProfile = Math.sin(v * Math.PI) * (1.0 - 0.25 * Math.abs(u - 0.5));
+      const curl = Math.sin(v * Math.PI * 0.85) * 0.35 * bloom;
+      const cup = Math.pow(u - 0.5, 2) * 1.4;
+
+      const r = v * petalLen * Math.sin(openAngle) + cup * 0.25;
+      const y = -v * petalLen * Math.cos(openAngle) + curl - layerFrac * 0.18;
+
+      const x = r * Math.cos(theta) - (u - 0.5) * widthProfile * 0.75 * Math.sin(theta);
+      const z = r * Math.sin(theta) + (u - 0.5) * widthProfile * 0.75 * Math.cos(theta);
+
+      // Нормаль для расчёта бликов света
+      const nx = Math.cos(theta) * Math.sin(openAngle) + (u - 0.5) * 0.6;
+      const ny = -Math.cos(openAngle) - 0.35;
+      const nz = Math.sin(theta) * Math.sin(openAngle);
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+
+      // Источник света спереди-сверху-слева
+      const light = (nx / nLen) * -0.45 + (ny / nLen) * -0.65 + (nz / nLen) * 0.6;
+      const edgeHighlight = Math.pow(v, 2.2) * 0.45;
+      const lum = Math.max(0.08, Math.min(1.0, 0.35 + light * 0.65 + edgeHighlight));
+
+      return { x, y, z, lum };
     }
 
-    async function run() {
-      setInterval(spawnPetal, 600);
-      await sleep(900);
-      await typeText(titleEl, titleText, 65);
-      await sleep(300);
-      await typeText(subEl, subText, 45);
+    function render(now) {
+      const elapsed = (now - startTime) / 1000;
+
+      // Плавное распускание розы за первые 3.5 секунды
+      const rawBloom = Math.min(1, elapsed / 3.5);
+      const bloom = 1 - Math.pow(1 - rawBloom, 3);
+
+      // Медленное вращение в 3D
+      const yaw = elapsed * 0.55;
+      const pitch = 0.58; // Наклон бутона к зрителю, как на видео
+
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+      zbuf.fill(-999);
+      lbuf.fill(0);
+
+      const totalLayers = 7;
+      for (let layer = 0; layer < totalLayers; layer++) {
+        const petalsInLayer = 4 + layer;
+        for (let i = 0; i < petalsInLayer; i++) {
+          for (let ui = 0; ui <= 14; ui++) {
+            const u = ui / 14;
+            for (let vi = 1; vi <= 18; vi++) {
+              const v = vi / 18;
+              const p = petal(layer, i, u, v, bloom, totalLayers, petalsInLayer);
+
+              // Поворот по Y (вращение)
+              const x1 = p.x * cosY - p.z * sinY;
+              const z1 = p.x * sinY + p.z * cosY;
+              const y1 = p.y;
+
+              // Наклон по X (вид сверху-спереди)
+              const y2 = y1 * cosP - z1 * sinP;
+              const z2 = y1 * sinP + z1 * cosP;
+
+              const dist = 3.2;
+              const invZ = 1 / (dist - z2);
+              const scale = Math.min(COLS, ROWS) * 1.15;
+
+              const sx = Math.floor(COLS / 2 + x1 * invZ * scale);
+              const sy = Math.floor(ROWS / 2 + y2 * invZ * scale * 0.72 + 2);
+
+              if (sx >= 0 && sx < COLS && sy >= 0 && sy < ROWS) {
+                const idx = sy * COLS + sx;
+                if (z2 > zbuf[idx]) {
+                  zbuf[idx] = z2;
+                  lbuf[idx] = p.lum;
+                  ibuf[idx] = (sy * 7 + sx) % WORD.length;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const idx = y * COLS + x;
+          if (zbuf[idx] > -900) {
+            const lum = lbuf[idx];
+            const ch = WORD[(y * 13 + x) % WORD.length];
+
+            // Палитра от тёмно-бордового в глубине до ярко-алого и розово-белого на бликах
+            let r, g, b;
+            if (lum > 0.78) {
+              const t = (lum - 0.78) / 0.22;
+              r = 255;
+              g = Math.floor(70 + t * 175);
+              b = Math.floor(95 + t * 155);
+            } else {
+              const t = lum / 0.78;
+              r = Math.floor(55 + t * 200);
+              g = Math.floor(t * 28);
+              b = Math.floor(12 + t * 48);
+            }
+
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.fillText(ch, x * charW, y * charH);
+          }
+        }
+      }
+
+      requestAnimationFrame(render);
     }
 
-    run();
+    requestAnimationFrame(render);
   </script>
 </body>
 </html>

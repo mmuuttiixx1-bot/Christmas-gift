@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>для тебя</title>
+  <title>для тебя:</title>
   <script src="https://telegram.org"></script>
   <style>
     * {
@@ -18,29 +18,132 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       overflow: hidden;
+      padding: 14px 10px 18px 10px;
       position: relative;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    /* Мягкое свечение на фоне */
+
     .bg-glow {
       position: absolute;
-      width: 90vw;
-      height: 90vw;
-      background: radial-gradient(circle, rgba(160, 10, 40, 0.22) 0%, rgba(0, 0, 0, 0) 70%);
+      top: 18%;
+      width: 92vw;
+      height: 92vw;
+      background: radial-gradient(circle, rgba(185, 15, 48, 0.26) 0%, rgba(0, 0, 0, 0) 68%);
       pointer-events: none;
+      z-index: 0;
     }
-    canvas {
-      display: block;
+
+    .top-caption {
+      position: relative;
+      z-index: 2;
+      font-size: 19px;
+      font-weight: 400;
+      color: #d0d0d5;
+      letter-spacing: 0.4px;
+      margin-top: 4px;
+    }
+
+    .rose-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
       position: relative;
       z-index: 1;
     }
+
+    canvas {
+      display: block;
+    }
+
+    /* Чёрная панель редактора с кругляшками снизу */
+    .code-window {
+      width: 100%;
+      max-width: 420px;
+      background: #0b0b0e;
+      border: 1px solid #1c1c24;
+      border-radius: 14px;
+      padding: 12px 14px;
+      position: relative;
+      z-index: 2;
+      font-family: "Courier New", Courier, monospace;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.95);
+    }
+
+    .win-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .win-title {
+      margin-left: 8px;
+      font-size: 13px;
+      color: #6e7681;
+      letter-spacing: 0.3px;
+    }
+
+    .code-body {
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .code-line {
+      display: flex;
+    }
+
+    .ln {
+      color: #3d424d;
+      width: 26px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .num { color: #79c0ff; }
+    .txt { color: #c9d1d9; }
   </style>
 </head>
 <body>
 
   <div class="bg-glow"></div>
-  <canvas id="c"></canvas>
+  <div class="top-caption">для тебя:</div>
+
+  <div class="rose-stage" id="stage">
+    <canvas id="c"></canvas>
+  </div>
+
+  <div class="code-window">
+    <div class="win-header">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="win-title">bloom.py — main()</span>
+    </div>
+    <div class="code-body">
+      <div class="code-line"><span class="ln">25</span><span class="txt">p, n = <span class="fn">petal</span>(layer, i, u, v, bloom)</span></div>
+      <div class="code-line"><span class="ln">26</span><span class="txt">x, y, depth = <span class="fn">project</span>(p, yaw=t * <span class="num">0.5</span>)</span></div>
+      <div class="code-line"><span class="ln">27</span><span class="txt"><span class="kw">if</span> depth &lt; zbuf[y][x]:</span></div>
+      <div class="code-line"><span class="ln">28</span><span class="txt">&nbsp;&nbsp;&nbsp;&nbsp;zbuf[y][x] = depth</span></div>
+      <div class="code-line"><span class="ln">29</span><span class="txt">&nbsp;&nbsp;&nbsp;&nbsp;ch = WORD[(y*<span class="num">17</span>+x) % <span class="fn">len</span>(WORD)]</span></div>
+    </div>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -52,30 +155,30 @@
     }
 
     const canvas = document.getElementById('c');
+    const stage = document.getElementById('stage');
     const ctx = canvas.getContext('2d');
 
     const WORD = "для•тебя•";
 
-    // Увеличенная сетка символов, чтобы лепестки были детальными и крупными
-    const COLS = 84;
-    const ROWS = 58;
+    const COLS = 80;
+    const ROWS = 52;
     let charW = 6;
-    let charH = 10;
+    let charH = 9;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const maxW = window.innerWidth - 6;
-      const maxH = window.innerHeight - 20;
+      const maxW = stage.clientWidth - 4;
+      const maxH = stage.clientHeight - 6;
 
       charW = Math.floor(maxW / COLS);
-      charH = Math.floor(charW * 1.48);
+      charH = Math.floor(charW * 1.42);
 
       if (charH * ROWS > maxH) {
         charH = Math.floor(maxH / ROWS);
-        charW = Math.floor(charH / 1.48);
+        charW = Math.floor(charH / 1.42);
       }
       charW = Math.max(charW, 4);
-      charH = Math.max(charH, 7);
+      charH = Math.max(charH, 6);
 
       canvas.width = COLS * charW * dpr;
       canvas.height = ROWS * charH * dpr;
@@ -97,45 +200,38 @@
 
     function petal(layer, i, u, v, bloom, totalLayers) {
       const layerFrac = layer / (totalLayers - 1);
-      // Разделяем лепестки с зазорами, чтобы они не слипались в круг
       const goldenAngle = 2.39996323;
-      const theta = i * goldenAngle + layer * 0.75;
+      const theta = i * goldenAngle + layer * 0.72;
 
-      // Ширина отдельного лепестка сужается к краям u=0 и u=1
-      const side = (u - 0.5) * 2; // от -1 до 1
-      const shapeW = Math.sin(Math.pow(v, 0.75) * Math.PI) * (0.55 + layerFrac * 0.55);
-      const angularHalfWidth = (0.42 + layerFrac * 0.32) * (0.4 + 0.6 * bloom);
+      const side = (u - 0.5) * 2;
+      const shapeW = Math.sin(Math.pow(v, 0.7) * Math.PI) * (0.62 + layerFrac * 0.55);
+      const angularHalfWidth = (0.48 + layerFrac * 0.34) * (0.45 + 0.55 * bloom);
       const localAngle = theta + side * angularHalfWidth * shapeW;
 
-      // Раскрытие слоёв: внутренние сжаты, внешние широко раскрыты
-      const openAngle = (0.14 + Math.pow(layerFrac, 1.15) * 1.18) * bloom;
-      const petalLen = (0.48 + layerFrac * 1.12) * (0.25 + 0.75 * bloom);
+      const openAngle = (0.18 + Math.pow(layerFrac, 1.1) * 1.15) * bloom;
+      const petalLen = (0.52 + layerFrac * 1.08) * (0.3 + 0.7 * bloom);
 
-      // Изгиб лепестка чашечкой и отворот верхнего края наружу
-      const cupDepth = Math.pow(side, 2) * 0.22 * (1 - layerFrac * 0.4);
-      const lipCurl = Math.pow(Math.max(0, v - 0.65) / 0.35, 2) * 0.28 * bloom;
+      const cupDepth = Math.pow(side, 2) * 0.24 * (1 - layerFrac * 0.35);
+      const lipCurl = Math.pow(Math.max(0, v - 0.62) / 0.38, 2) * 0.26 * bloom;
 
       const r = v * petalLen * Math.sin(openAngle) - cupDepth + lipCurl;
-      const y = -v * petalLen * Math.cos(openAngle) + lipCurl * 0.6 - layerFrac * 0.22;
+      const y = -v * petalLen * Math.cos(openAngle) + lipCurl * 0.55 - layerFrac * 0.18;
 
       const x = r * Math.cos(localAngle);
       const z = r * Math.sin(localAngle);
 
-      // Расчёт освещения: верхний край каждого лепестка ярко подсвечен, основание в тени
-      const nx = Math.cos(localAngle) * Math.sin(openAngle) + side * 0.35;
-      const ny = -Math.cos(openAngle) - 0.25;
+      // Равномерное освещение сверху и спереди, чтобы верх розы не проваливался в темноту
+      const nx = Math.cos(localAngle) * Math.sin(openAngle) + side * 0.3;
+      const ny = -Math.cos(openAngle) - 0.3;
       const nz = Math.sin(localAngle) * Math.sin(openAngle);
       const nLen = Math.hypot(nx, ny, nz) || 1;
 
-      const light = (nx / nLen) * -0.35 + (ny / nLen) * -0.55 + (nz / nLen) * 0.75;
-      // Яркая светлая кромка по верхнему краю лепестка (v -> 1) и глубокая тень у основания (v -> 0)
-      const rimLight = Math.pow(v, 3.0) * 0.68;
-      const baseShadow = Math.pow(v, 0.65);
+      const light = (nx / nLen) * -0.25 + (ny / nLen) * -0.45 + (nz / nLen) * 0.85;
+      const rimLight = Math.pow(v, 2.4) * 0.75;
+      const baseShadow = 0.25 + 0.75 * Math.pow(v, 0.55);
 
-      const lum = Math.max(0.03, Math.min(1.0, (0.22 + light * 0.45 + rimLight) * baseShadow));
-
-      // Флаг края лепестка (для чёткой тёмной обводки между лепестками)
-      const isBorder = (Math.abs(side) > 0.88 || v > 0.96) ? 1.0 : 0.0;
+      const lum = Math.max(0.14, Math.min(1.0, (0.34 + light * 0.42 + rimLight) * baseShadow));
+      const isBorder = (Math.abs(side) > 0.9 || v > 0.97) ? 1.0 : 0.0;
 
       return { x, y, z, lum, isBorder };
     }
@@ -143,13 +239,11 @@
     function render(now) {
       const elapsed = (now - startTime) / 1000;
 
-      // Плавное раскрытие бутона за 3.5 секунды
-      const tBloom = Math.min(1, elapsed / 3.5);
+      const tBloom = Math.min(1, elapsed / 3.2);
       const bloom = 1 - Math.pow(1 - tBloom, 3);
 
-      // Медленное вращение и небольшой наклон к зрителю
-      const yaw = elapsed * 0.45;
-      const pitch = 0.52;
+      const yaw = elapsed * 0.5;
+      const pitch = 0.55;
 
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
@@ -160,14 +254,14 @@
 
       const totalLayers = 6;
       for (let layer = 0; layer < totalLayers; layer++) {
-        // Меньше лепестков в слое -> чётко виден каждый лепесток отдельно
-        const petalsInLayer = layer === 0 ? 3 : (3 + Math.floor(layer * 0.8));
+        const petalsInLayer = layer === 0 ? 3 : (3 + Math.floor(layer * 0.85));
 
         for (let i = 0; i < petalsInLayer; i++) {
-          for (let ui = 0; ui <= 22; ui++) {
-            const u = ui / 22;
-            for (let vi = 1; vi <= 26; vi++) {
-              const v = vi / 26;
+          // Плотная сетка 34x40, чтобы не было пустых точек внутри лепестков
+          for (let ui = 0; ui <= 34; ui++) {
+            const u = ui / 34;
+            for (let vi = 1; vi <= 40; vi++) {
+              const v = vi / 40;
               const p = petal(layer, i, u, v, bloom, totalLayers);
 
               const x1 = p.x * cosY - p.z * sinY;
@@ -179,10 +273,10 @@
 
               const dist = 3.1;
               const invZ = 1 / (dist - z2);
-              const scale = Math.min(COLS, ROWS) * 1.48;
+              const scale = Math.min(COLS, ROWS) * 1.46;
 
               const sx = Math.floor(COLS / 2 + x1 * invZ * scale);
-              const sy = Math.floor(ROWS / 2 + y2 * invZ * scale * 0.75 + 3);
+              const sy = Math.floor(ROWS / 2 + y2 * invZ * scale * 0.76 + 2);
 
               if (sx >= 0 && sx < COLS && sy >= 0 && sy < ROWS) {
                 const idx = sy * COLS + sx;
@@ -205,27 +299,21 @@
           const idx = y * COLS + x;
           if (zbuf[idx] > -900) {
             let lum = lbuf[idx];
-
-            // Затемняем самую границу лепестка, чтобы слои визуально отделялись друг от друга
-            if (edgebuf[idx] > 0.5) {
-              lum *= 0.35;
-            }
+            if (edgebuf[idx] > 0.5) lum *= 0.32;
 
             const ch = WORD[(y * 17 + x) % WORD.length];
 
             let r, g, b;
             if (lum > 0.72) {
-              // Ярко-белые и нежно-розовые блики на краях лепестков, как на видео
               const t = (lum - 0.72) / 0.28;
               r = 255;
-              g = Math.floor(65 + t * 185);
-              b = Math.floor(85 + t * 165);
+              g = Math.floor(75 + t * 180);
+              b = Math.floor(95 + t * 160);
             } else {
-              // Насыщенный красный и глубокий бордовый в тенях между лепестками
               const t = lum / 0.72;
-              r = Math.floor(32 + t * 223);
-              g = Math.floor(t * 20);
-              b = Math.floor(8 + t * 42);
+              r = Math.floor(55 + t * 200);
+              g = Math.floor(t * 24);
+              b = Math.floor(14 + t * 46);
             }
 
             ctx.fillStyle = `rgb(${r},${g},${b})`;
